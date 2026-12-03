@@ -42,6 +42,7 @@ const (
 	PlatformOpenAI      = domain.PlatformOpenAI
 	PlatformGemini      = domain.PlatformGemini
 	PlatformAntigravity = domain.PlatformAntigravity
+	PlatformCursor      = domain.PlatformCursor
 	PlatformGrok        = domain.PlatformGrok
 	// 国产 OpenAI 兼容供应商（与 grok 一样经 OpenAI 网关转发）。
 	PlatformKimi        = domain.PlatformKimi
@@ -138,6 +139,7 @@ var AllowedQuotaPlatforms = domain.ConcretePlatformIDs()
 var AllowedSchedulingThresholdPlatforms = []string{
 	PlatformOpenAI,
 	PlatformAnthropic,
+	PlatformCursor,
 	PlatformGrok,
 	PlatformKimi,
 	PlatformZhipu,

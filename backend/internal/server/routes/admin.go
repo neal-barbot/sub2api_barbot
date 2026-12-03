@@ -66,6 +66,9 @@ func RegisterAdminRoutes(
 		// 国产供应商（kimi/zhipu/deepseek）额度与余额
 		registerCNProviderRoutes(admin, h)
 
+		// Cursor OAuth
+		registerCursorOAuthRoutes(admin, h)
+
 		// 代理管理
 		registerProxyRoutes(admin, h, stepUpAuth)
 
@@ -518,6 +521,18 @@ func registerCNProviderRoutes(admin *gin.RouterGroup, h *handler.Handlers) {
 		cn.GET("/accounts/:id/quota", h.Admin.CNProvider.QueryQuota)
 		// payg 账号余额（kimi/deepseek；zhipu 无余额端点）。
 		cn.GET("/accounts/:id/balance", h.Admin.CNProvider.QueryBalance)
+	}
+}
+
+func registerCursorOAuthRoutes(admin *gin.RouterGroup, h *handler.Handlers) {
+	cursor := admin.Group("/cursor")
+	{
+		cursor.POST("/generate-auth-url", h.Admin.CursorOAuth.GenerateAuthURL)
+		cursor.POST("/exchange-code", h.Admin.CursorOAuth.ExchangeCode)
+		cursor.POST("/exchange-code-tokens", h.Admin.CursorOAuth.ExchangeCodeTokens)
+		cursor.POST("/import-tokens", h.Admin.CursorOAuth.ImportTokens)
+		cursor.POST("/accounts/:id/refresh", h.Admin.CursorOAuth.RefreshAccountToken)
+		cursor.GET("/accounts/:id/quota", h.Admin.CursorOAuth.GetAccountQuota)
 	}
 }
 

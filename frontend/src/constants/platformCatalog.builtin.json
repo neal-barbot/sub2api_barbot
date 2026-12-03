@@ -29,6 +29,12 @@
       "litellm_provider": "anthropic"
     },
     {
+      "id": "cursor",
+      "display_name": "Cursor",
+      "gateway": "cursor",
+      "cn_provider": false
+    },
+    {
       "id": "grok",
       "display_name": "Grok",
       "gateway": "openai",
@@ -285,6 +291,7 @@
     "gemini",
     "openai",
     "antigravity",
+    "cursor",
     "grok",
     "kimi",
     "zhipu",

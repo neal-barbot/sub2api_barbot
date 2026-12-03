@@ -22,6 +22,7 @@ const (
 	PlatformOpenAI      = "openai"
 	PlatformGemini      = "gemini"
 	PlatformAntigravity = "antigravity"
+	PlatformCursor      = "cursor"
 	PlatformGrok        = "grok"
 	// 国产 OpenAI 兼容供应商（经 OpenAI 网关转发，按 Chat Completions 协议）。
 	PlatformKimi     = "kimi"     // Kimi (月之暗面 / Moonshot)
@@ -191,6 +192,21 @@ var DefaultAntigravityModelMapping = map[string]string{
 	// 其他官方模型
 	"gpt-oss-120b-medium":    "gpt-oss-120b-medium",
 	"tab_flash_lite_preview": "tab_flash_lite_preview",
+}
+
+// DefaultCursorModelMapping 是 Cursor 平台的默认模型映射
+var DefaultCursorModelMapping = map[string]string{
+	"auto":                   "auto",
+	"gpt-5.4":                "gpt-5.4",
+	"gpt-5.3-codex":          "gpt-5.3-codex",
+	"gpt-5.4-mini":           "gpt-5.4-mini",
+	"claude-opus-4-6":        "claude-opus-4-6",
+	"claude-opus-4-6-thinking": "claude-opus-4-6-thinking",
+	"claude-sonnet-4-6":      "claude-sonnet-4-6",
+	"claude-sonnet-4-5":      "claude-sonnet-4-5",
+	"claude-haiku-4-5":       "claude-sonnet-4-6",
+	"gemini-2.5-pro":         "gemini-2.5-pro",
+	"gemini-2.5-flash":       "gemini-2.5-flash",
 }
 
 // DefaultBedrockModelMapping 是 AWS Bedrock 平台的默认模型映射

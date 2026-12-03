@@ -553,6 +553,22 @@
       </div>
     </template>
 
+    <!-- Cursor OAuth: fetch quota from DashboardService -->
+    <template v-else-if="account.platform === 'cursor' && account.type === 'oauth'">
+      <div v-if="cursorQuotaLoading" class="text-xs text-gray-400">...</div>
+      <div v-else-if="cursorQuotaPercent != null" class="space-y-1">
+        <UsageProgressBar
+          label="Cursor"
+          :utilization="cursorQuotaPercent"
+          color="indigo"
+        />
+        <div v-if="cursorPlanName" class="text-[10px] text-gray-500 dark:text-gray-400">
+          {{ cursorPlanName }}
+        </div>
+      </div>
+      <div v-else class="text-xs text-gray-400">-</div>
+    </template>
+
     <!-- Gemini platform: show quota + local usage window -->
     <template v-else-if="account.platform === 'gemini'">
       <!-- Auth Type + Tier Badge (first line) -->
@@ -962,8 +978,8 @@ const shouldAutoLoadUsageOnMount = computed(() => {
   return shouldFetchUsage.value
 })
 
-const shouldLazyLoadOnMobile = computed(() => {
-  return shouldFetchUsage.value && !isDesktopViewport.value
+const shouldLazyLoadUsage = computed(() => {
+  return shouldFetchUsage.value
 })
 
 // Antigravity quota types (用于 API 返回的数据)
@@ -1450,6 +1466,11 @@ const grokFreeTokenBar = computed(() => {
   const used = Math.max(0, grokFreeQuotaUsage.value.tokens || 0)
   return { utilization: Math.min(100, (used / limit) * 100), limit }
 })
+
+const cursorQuotaLoading = ref(false)
+const cursorQuotaPercent = ref<number | null>(null)
+const cursorPlanName = ref('')
+
 const grokQuotaUnknown = computed(() => {
   if (props.account.platform !== 'grok') return false
   if (grokIsFree.value) {
@@ -1626,7 +1647,7 @@ const flushPendingAutoLoad = () => {
 
 const requestAutoLoad = (source?: 'passive' | 'active') => {
   if (!shouldFetchUsage.value) return
-  if (shouldLazyLoadOnMobile.value && !hasEnteredViewport.value) {
+  if (shouldLazyLoadUsage.value && !hasEnteredViewport.value) {
     pendingAutoLoad.value = true
     pendingAutoLoadSource.value = source
     return
@@ -1643,7 +1664,7 @@ const detachVisibilityObserver = () => {
 
 const attachVisibilityObserver = () => {
   detachVisibilityObserver()
-  if (!shouldLazyLoadOnMobile.value || hasEnteredViewport.value) return
+  if (!shouldLazyLoadUsage.value || hasEnteredViewport.value) return
   if (typeof window === 'undefined' || typeof IntersectionObserver === 'undefined') {
     hasEnteredViewport.value = true
     flushPendingAutoLoad()
@@ -1662,6 +1683,18 @@ const attachVisibilityObserver = () => {
     threshold: 0.01
   })
   visibilityObserver.observe(rootRef.value)
+
+  // IntersectionObserver may not fire synchronously in tests or when already visible.
+  requestAnimationFrame(() => {
+    if (hasEnteredViewport.value || !rootRef.value) return
+    const rect = rootRef.value.getBoundingClientRect()
+    const viewHeight = window.innerHeight || document.documentElement.clientHeight || 0
+    if (rect.height > 0 && rect.bottom >= -200 && rect.top <= viewHeight + 200) {
+      hasEnteredViewport.value = true
+      detachVisibilityObserver()
+      flushPendingAutoLoad()
+    }
+  })
 }
 
 const loadActiveUsage = async () => {
@@ -1790,8 +1823,24 @@ const formatKeyUserCost = computed(() => {
   return props.todayStats.user_cost.toFixed(2)
 })
 
+const loadCursorQuota = async () => {
+  if (props.account.platform !== 'cursor' || props.account.type !== 'oauth') return
+  cursorQuotaLoading.value = true
+  try {
+    const data = await adminAPI.cursor.getAccountQuota(props.account.id)
+    const percent = data.usage?.planUsage?.totalPercentUsed
+    cursorQuotaPercent.value = typeof percent === 'number' ? Math.min(100, Math.max(0, percent)) : null
+    cursorPlanName.value = data.plan?.planInfo?.planName || ''
+  } catch {
+    cursorQuotaPercent.value = null
+    cursorPlanName.value = ''
+  } finally {
+    cursorQuotaLoading.value = false
+  }
+}
+
 onMounted(() => {
-  if (typeof window !== 'undefined') {
+  if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
     desktopViewportMediaQuery = window.matchMedia(desktopViewportQuery)
     isDesktopViewport.value = desktopViewportMediaQuery.matches
     desktopViewportListener = (event: MediaQueryListEvent) => {
@@ -1810,7 +1859,12 @@ onMounted(() => {
     return
   }
 
-  if (!shouldAutoLoadUsageOnMount.value) return
+  if (!shouldAutoLoadUsageOnMount.value) {
+    if (props.account.platform === 'cursor' && props.account.type === 'oauth') {
+      loadCursorQuota().catch(() => {})
+    }
+    return
+  }
   const source = isAnthropicOAuthOrSetupToken.value ? 'passive' : undefined
   requestAutoLoad(source)
 })
@@ -1864,7 +1918,12 @@ watch(
   () => props.manualRefreshToken,
   (nextToken, prevToken) => {
     if (nextToken === prevToken) return
-    if (!shouldFetchUsage.value) return
+    if (!shouldFetchUsage.value) {
+      if (props.account.platform === 'cursor' && props.account.type === 'oauth') {
+        loadCursorQuota().catch(() => {})
+      }
+      return
+    }
 
     if (isBatchManaged.value) {
       requestParentBatchUsage({ force: true })
@@ -1880,9 +1939,9 @@ watch(
 )
 
 watch(
-  [rootRef, shouldLazyLoadOnMobile],
+  [rootRef, shouldLazyLoadUsage],
   () => {
-    if (shouldLazyLoadOnMobile.value) {
+    if (shouldLazyLoadUsage.value) {
       attachVisibilityObserver()
       return
     }
@@ -1891,14 +1950,9 @@ watch(
   { immediate: true, flush: 'post' }
 )
 
-watch(isDesktopViewport, (isDesktop) => {
-  if (isDesktop) {
-    detachVisibilityObserver()
-    hasEnteredViewport.value = true
-    flushPendingAutoLoad()
-    return
-  }
-  hasEnteredViewport.value = false
+watch(isDesktopViewport, () => {
+  if (!shouldLazyLoadUsage.value) return
+  if (hasEnteredViewport.value) return
   attachVisibilityObserver()
 })
 

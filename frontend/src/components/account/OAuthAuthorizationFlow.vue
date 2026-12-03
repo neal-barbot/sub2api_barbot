@@ -839,7 +839,12 @@
                   class="mb-3 text-sm text-blue-700 dark:text-blue-300"
                   v-text="oauthAuthCodeDesc"
                 ></p>
-                <div>
+                <div v-if="platform === 'cursor'" class="rounded-lg border border-green-200 bg-green-50 p-3 dark:border-green-800 dark:bg-green-900/20">
+                  <p class="text-sm text-green-800 dark:text-green-200">
+                    {{ t('admin.accounts.oauth.cursor.step3ConfirmHint') }}
+                  </p>
+                </div>
+                <div v-else>
                   <label class="input-label">
                     <Icon name="key" size="sm" class="mr-1 inline text-blue-500" />
                     {{ oauthAuthCode }}
@@ -854,10 +859,11 @@
                     <Icon name="infoCircle" size="xs" class="mr-1 inline" />
                     {{ oauthAuthCodeHint }}
                   </p>
+                </div>
 
-                  <!-- Gemini-specific state parameter warning -->
-                  <div
-                    v-if="platform === 'gemini'"
+                <!-- Gemini-specific state parameter warning -->
+                <div
+                  v-if="platform !== 'cursor' && platform === 'gemini'"
                     class="mt-3 rounded-lg border-2 border-amber-400 bg-amber-50 p-3 dark:border-amber-600 dark:bg-amber-900/30"
                   >
                     <div class="flex items-start gap-2">
@@ -873,7 +879,6 @@
                       </div>
                     </div>
                   </div>
-                </div>
 
                 <!-- Error Message -->
                 <div

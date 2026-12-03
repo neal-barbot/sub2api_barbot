@@ -367,6 +367,8 @@ const defaultClientTab = computed(() => {
       return 'gemini'
     case 'antigravity':
       return 'claude'
+    case 'cursor':
+      return 'claude'
     case 'typesafe':
       return 'systemone'
     default:
@@ -1328,6 +1330,7 @@ function generateRoutedCodexFiles(
     openai: 'OpenAI',
     gemini: 'Gemini',
     antigravity: 'Antigravity',
+    cursor: 'Cursor',
     grok: 'Grok',
     kimi: 'Kimi',
     zhipu: 'Zhipu',

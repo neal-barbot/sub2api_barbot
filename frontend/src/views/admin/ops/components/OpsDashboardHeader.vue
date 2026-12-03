@@ -25,6 +25,7 @@ interface Props {
   lastUpdated: Date | null
   thresholds?: OpsMetricThresholds | null // 阈值配置
   autoRefreshEnabled?: boolean
+  autoRefreshIntervalSeconds?: number
   autoRefreshCountdown?: number
   fullscreen?: boolean
   customStartTime?: string | null
@@ -38,6 +39,7 @@ interface Emits {
   (e: 'update:queryMode', value: string): void
   (e: 'update:customTimeRange', startTime: string, endTime: string): void
   (e: 'refresh'): void
+  (e: 'autoRefresh'): void
   (e: 'openRequestDetails', preset?: OpsRequestDetailsPreset): void
   (e: 'openErrorDetails', kind: 'request' | 'upstream'): void
   (e: 'openSettings'): void
@@ -334,21 +336,7 @@ watch(
   { immediate: true }
 )
 
-// Realtime traffic refresh follows the parent (OpsDashboard) refresh cadence.
-watch(
-  () => [props.autoRefreshEnabled, props.autoRefreshCountdown, props.loading] as const,
-  ([enabled, countdown, loading]) => {
-    if (!enabled) return
-    if (loading) return
-    // Treat countdown reset (or reaching 0) as a refresh boundary.
-    if (countdown === 0) {
-      loadRealtimeTrafficSummary()
-    }
-  }
-)
-
-// no-op: parent controls refresh cadence
-
+// Realtime traffic refresh follows the auto refresh timer cadence.
 const displayRealTimeQps = computed(() => {
   const v = realtimeTrafficSummary.value?.qps?.current
   return typeof v === 'number' && Number.isFinite(v) ? v : 0
@@ -856,6 +844,12 @@ function handleToolbarRefresh() {
   loadRealtimeTrafficSummary()
   emit('refresh')
 }
+
+defineExpose({
+  resetAutoRefreshCountdown: () => {},
+  syncAutoRefreshCountdown: (_seconds?: number) => {}
+})
+
 </script>
 
 <template>

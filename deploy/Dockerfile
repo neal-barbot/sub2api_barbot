@@ -8,6 +8,7 @@
 
 ARG NODE_IMAGE=node:24-alpine
 ARG GOLANG_IMAGE=golang:1.27.4-alpine
+ARG DEBIAN_IMAGE=debian:bookworm-slim
 ARG ALPINE_IMAGE=alpine:3.20
 ARG GOPROXY=https://goproxy.cn,direct
 ARG GOSUMDB=sum.golang.google.cn
@@ -18,11 +19,12 @@ ARG GOSUMDB=sum.golang.google.cn
 FROM ${NODE_IMAGE} AS frontend-builder
 
 WORKDIR /app/frontend
-ENV NODE_OPTIONS=--max-old-space-size=1536
+ENV NODE_OPTIONS=--max-old-space-size=6144
+ENV NPM_CONFIG_REGISTRY=https://registry.npmmirror.com
+ENV COREPACK_NPM_REGISTRY=https://registry.npmmirror.com
 
-# Install pnpm. Keep this pinned to the lockfile-compatible major version so
-# Docker builds remain reproducible when pnpm changes config validation rules.
-RUN corepack enable && corepack prepare pnpm@9.15.9 --activate
+# Install pnpm via npm mirror (corepack often still hits registry.npmjs.org).
+RUN npm install -g pnpm@9.15.9 --registry=https://registry.npmmirror.com
 
 # Install dependencies first (better caching)
 COPY frontend/package.json frontend/pnpm-lock.yaml ./
@@ -79,9 +81,17 @@ RUN VERSION_VALUE="${VERSION}" && \
     ./cmd/server
 
 # -----------------------------------------------------------------------------
-# Stage 3: Final Runtime Image
+# Stage 3: Cursor Agent (glibc; bundled node is not compatible with Alpine/musl)
 # -----------------------------------------------------------------------------
-FROM ${ALPINE_IMAGE}
+FROM ${DEBIAN_IMAGE} AS cursor-agent
+
+RUN apt-get update -qq && apt-get install -y -qq curl bash ca-certificates && \
+    curl https://cursor.com/install -fsS | bash
+
+# -----------------------------------------------------------------------------
+# Stage 4: Final Runtime Image (Debian for Cursor agent CLI)
+# -----------------------------------------------------------------------------
+FROM ${DEBIAN_IMAGE}
 
 # Labels
 LABEL maintainer="Wei-Shaw <github.com/Wei-Shaw>"
@@ -89,16 +99,22 @@ LABEL description="Sub2API - AI API Gateway Platform"
 LABEL org.opencontainers.image.source="https://github.com/Wei-Shaw/sub2api"
 
 # Install runtime dependencies
-RUN apk add --no-cache \
+RUN apt-get update -qq && apt-get install -y -qq \
     ca-certificates \
     tzdata \
     curl \
-    su-exec \
-    && rm -rf /var/cache/apk/*
+    bash \
+    gosu \
+    && rm -rf /var/lib/apt/lists/*
+
+# Cursor agent must keep its full package directory (node, index.js, native modules).
+COPY --from=cursor-agent /root/.local/share/cursor-agent/versions/ /usr/local/share/cursor-agent/
+RUN AGENT_VER="$(ls /usr/local/share/cursor-agent | grep -E '^[0-9]' | head -1)" && \
+    ln -sf "/usr/local/share/cursor-agent/${AGENT_VER}/cursor-agent" /usr/local/bin/agent
 
 # Create non-root user
-RUN addgroup -g 1000 sub2api && \
-    adduser -u 1000 -G sub2api -s /bin/sh -D sub2api
+RUN groupadd -g 1000 sub2api && \
+    useradd -u 1000 -g sub2api -s /bin/sh -d /app -M sub2api
 
 # Set working directory
 WORKDIR /app
@@ -119,7 +135,7 @@ EXPOSE 8080
 
 # Health check
 HEALTHCHECK --interval=30s --timeout=10s --start-period=10s --retries=3 \
-    CMD wget -q -T 5 -O /dev/null http://localhost:${SERVER_PORT:-8080}/health || exit 1
+    CMD curl -fsS --max-time 5 http://localhost:${SERVER_PORT:-8080}/health || exit 1
 
 # Run the application (entrypoint fixes /app/data ownership then execs as sub2api)
 ENTRYPOINT ["/app/docker-entrypoint.sh"]

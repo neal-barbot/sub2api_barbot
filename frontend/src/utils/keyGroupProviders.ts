@@ -15,6 +15,7 @@ const PROVIDER_BY_PLATFORM: Record<GroupPlatform, KeyGroupProvider> = {
   gemini: 'other',
   grok: 'other',
   antigravity: 'other',
+  cursor: 'other',
   composite: 'other',
   opencode_go: 'other',
   typesafe: 'other',

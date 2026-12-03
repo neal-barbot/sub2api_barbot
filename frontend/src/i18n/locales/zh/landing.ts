@@ -111,6 +111,57 @@ export default {
     },
     footer: {
       allRightsReserved: '保留所有权利。'
+    },
+    marketing: {
+      navHome: '首页',
+      navRoutes: '线路',
+      navStatus: '服务状态',
+      navDocs: '文档',
+      start: '开始使用',
+      badge: '开发者首选',
+      title: 'AI 编码工作台',
+      tryNow: '立即体验',
+      viewRoutes: '查看线路',
+      featuresTitle: '一条线路，直接开工',
+      features: {
+        oneKey: {
+          title: '一个密钥接入',
+          desc: '用同一把用户 Key 调用当前分组里的模型，不必为每个上游单独申请。'
+        },
+        billing: {
+          title: '按量计费',
+          desc: '费用按实际用量计算，并乘上该分组当前的倍率。'
+        },
+        usage: {
+          title: '用量可查',
+          desc: '登录后可以查看请求、token 和费用，知道钱花在哪。'
+        },
+        failover: {
+          title: '自动换号',
+          desc: '同一分组里有多个上游账号时，失败后可以切到下一个账号。'
+        }
+      },
+      routesTitle: '当前线路',
+      routesNote: '下面的数字是这台网关当前的分组倍率，不是对外折扣。分组或账号调整后，以控制台里的配置为准。',
+      rateLabel: '分组倍率 {rate}',
+      routes: {
+        codex: {
+          name: 'Codex',
+          detail: 'OpenAI 兼容的 Responses 线路，适合 Codex。'
+        },
+        codexPro: {
+          name: 'Codex Pro',
+          detail: '与 Codex 共用上游的 Pro 号池。'
+        },
+        claude: {
+          name: 'Claude',
+          detail: 'Anthropic Messages 线路，适合 Claude Code。'
+        },
+        deepseek: {
+          name: 'DeepSeek',
+          detail: '官方 DeepSeek 的 Chat Completions 线路。'
+        }
+      }
     }
   },
 

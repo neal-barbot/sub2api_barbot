@@ -270,7 +270,7 @@
         <button
           type="submit"
           :disabled="registrationActionDisabled || (turnstileEnabled && !turnstileToken)"
-          class="btn btn-primary w-full"
+          class="btn btn-primary w-full !rounded-full !border-0 !bg-gray-950 !bg-none !shadow-none hover:!bg-gray-800 dark:!bg-white dark:!text-gray-950 dark:hover:!bg-gray-200"
         >
           <svg
             v-if="isLoading"

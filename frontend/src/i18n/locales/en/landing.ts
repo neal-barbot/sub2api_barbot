@@ -111,6 +111,57 @@ export default {
     },
     footer: {
       allRightsReserved: 'All rights reserved.'
+    },
+    marketing: {
+      navHome: 'Home',
+      navRoutes: 'Routes',
+      navStatus: 'Status',
+      navDocs: 'Docs',
+      start: 'Get started',
+      badge: 'Built for developers',
+      title: 'AI coding workspace',
+      tryNow: 'Try it',
+      viewRoutes: 'View routes',
+      featuresTitle: 'One route, ready to code',
+      features: {
+        oneKey: {
+          title: 'One key',
+          desc: 'Call the models in your group with a single user key.'
+        },
+        billing: {
+          title: 'Usage billing',
+          desc: 'Cost follows actual usage and the group rate configured now.'
+        },
+        usage: {
+          title: 'Visible usage',
+          desc: 'After login, requests, tokens, and cost stay in the dashboard.'
+        },
+        failover: {
+          title: 'Account failover',
+          desc: 'When a group has more than one upstream account, a failure can move to the next one.'
+        }
+      },
+      routesTitle: 'Current routes',
+      routesNote: 'These numbers are the group rates on this gateway, not a public discount. If groups change, the console configuration is the source of truth.',
+      rateLabel: 'Group rate {rate}',
+      routes: {
+        codex: {
+          name: 'Codex',
+          detail: 'OpenAI-compatible Responses route for Codex.'
+        },
+        codexPro: {
+          name: 'Codex Pro',
+          detail: 'Pro pool that shares the Codex upstream.'
+        },
+        claude: {
+          name: 'Claude',
+          detail: 'Anthropic Messages route for Claude Code.'
+        },
+        deepseek: {
+          name: 'DeepSeek',
+          detail: 'Official DeepSeek Chat Completions route.'
+        }
+      }
     }
   },
 

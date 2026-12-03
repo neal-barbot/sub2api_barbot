@@ -556,10 +556,10 @@ export default {
     availabilityPrefix: '可用性',
     dialogLatency: '对话延迟',
     endpointPing: '端点 PING',
-    history60pts: '近 {n} 次记录',
+    history60pts: '近 {n} 个状态区块',
     nextUpdateIn: '{n}s 后刷新',
-    past: 'PAST',
-    now: 'NOW',
+    past: '60分钟前',
+    now: '现在',
     maintenancePaused: '维护中 · 已暂停时间线采集',
     extraModelsCount: '+ {n} 模型',
     pollEvery: '{n}s 轮询',
@@ -572,13 +572,14 @@ export default {
 
   // Channel Status (user-facing read-only view)
   channelStatus: {
-    title: '渠道状态',
-    description: '查看渠道可用性、延迟和近期状态',
-    searchPlaceholder: '搜索渠道...',
+    title: '服务状态',
+    description: '查看服务可用性、延迟和近 60 分钟状态',
+    publicMeta: '最近更新时间 {time}，展示最近 {minutes} 分钟，每 {interval} 分钟一个状态区块',
+    searchPlaceholder: '搜索服务...',
     allProviders: '全部供应商',
-    loadError: '加载渠道状态失败',
-    detailLoadError: '加载渠道详情失败',
-    detailTitle: '渠道详情',
+    loadError: '加载服务状态失败',
+    detailLoadError: '加载服务详情失败',
+    detailTitle: '服务详情',
     closeDetail: '关闭',
     windowTab: {
       '7d': '7 天',
@@ -586,9 +587,9 @@ export default {
       '30d': '30 天'
     },
     overall: {
-      operational: 'OPERATIONAL',
-      degraded: 'DEGRADED',
-      unavailable: 'UNAVAILABLE'
+      operational: '全部正常',
+      degraded: '部分服务异常',
+      unavailable: '服务不可用'
     },
     columns: {
       name: '名称',
@@ -608,8 +609,8 @@ export default {
       avgLatency7d: '7 天平均延迟 (ms)'
     },
     empty: {
-      title: '暂无可显示的渠道',
-      description: '管理员尚未配置可监控的渠道。'
+      title: '暂无可显示的服务',
+      description: '管理员尚未配置可监控的服务。'
     }
   },
 

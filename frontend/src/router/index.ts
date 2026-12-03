@@ -514,13 +514,24 @@ const routes: RouteRecordRaw[] = [
     }
   },
   {
+    path: '/status',
+    name: 'PublicStatus',
+    component: () => import('@/views/PublicStatusView.vue'),
+    meta: {
+      requiresAuth: false,
+      requiresAdmin: false,
+      title: 'Service Status',
+      titleKey: 'nav.channelStatus'
+    }
+  },
+  {
     path: '/monitor',
     name: 'ChannelStatus',
     component: () => import('@/views/user/ChannelStatusView.vue'),
     meta: {
       requiresAuth: true,
       requiresAdmin: false,
-      title: 'Channel Status',
+      title: 'Service Status',
       titleKey: 'nav.channelStatus'
     }
   },

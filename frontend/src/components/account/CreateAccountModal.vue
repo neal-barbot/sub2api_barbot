@@ -163,6 +163,19 @@
           </button>
           <button
             type="button"
+            @click="form.platform = 'cursor'"
+            :class="[
+              'flex flex-1 min-w-[7rem] items-center justify-center gap-2 rounded-md px-4 py-2.5 text-sm font-medium transition-all',
+              form.platform === 'cursor'
+                ? 'bg-white text-cyan-600 shadow-sm dark:bg-dark-600 dark:text-cyan-400'
+                : 'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200'
+            ]"
+          >
+            <PlatformIcon platform="cursor" size="xs" />
+            Cursor
+          </button>
+          <button
+            type="button"
             @click="form.platform = 'grok'"
             :class="[
               'flex flex-1 items-center justify-center gap-2 rounded-md px-4 py-2.5 text-sm font-medium transition-all',
@@ -1486,6 +1499,128 @@
         </div>
       </div>
 
+      <!-- Account Type Selection (Cursor) -->
+      <div v-if="form.platform === 'cursor'">
+        <label class="input-label">{{ t('admin.accounts.accountType') }}</label>
+        <div class="mt-2 grid grid-cols-3 gap-3">
+          <button
+            type="button"
+            @click="cursorAccountType = 'oauth'"
+            :class="[
+              'flex items-center gap-3 rounded-lg border-2 p-3 text-left transition-all',
+              cursorAccountType === 'oauth'
+                ? 'border-cyan-500 bg-cyan-50 dark:bg-cyan-900/20'
+                : 'border-gray-200 hover:border-cyan-300 dark:border-dark-600 dark:hover:border-cyan-700'
+            ]"
+          >
+            <div
+              :class="[
+                'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg',
+                cursorAccountType === 'oauth'
+                  ? 'bg-cyan-500 text-white'
+                  : 'bg-gray-100 text-gray-500 dark:bg-dark-600 dark:text-gray-400'
+              ]"
+            >
+              <Icon name="key" size="sm" />
+            </div>
+            <div>
+              <span class="block text-sm font-medium text-gray-900 dark:text-white">OAuth</span>
+              <span class="text-xs text-gray-500 dark:text-gray-400">{{ t('admin.accounts.types.cursorOauth') }}</span>
+            </div>
+          </button>
+          <button
+            type="button"
+            @click="cursorAccountType = 'import'"
+            :class="[
+              'flex items-center gap-3 rounded-lg border-2 p-3 text-left transition-all',
+              cursorAccountType === 'import'
+                ? 'border-cyan-500 bg-cyan-50 dark:bg-cyan-900/20'
+                : 'border-gray-200 hover:border-cyan-300 dark:border-dark-600 dark:hover:border-cyan-700'
+            ]"
+          >
+            <div
+              :class="[
+                'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg',
+                cursorAccountType === 'import'
+                  ? 'bg-cyan-500 text-white'
+                  : 'bg-gray-100 text-gray-500 dark:bg-dark-600 dark:text-gray-400'
+              ]"
+            >
+              <Icon name="clipboard" size="sm" />
+            </div>
+            <div>
+              <span class="block text-sm font-medium text-gray-900 dark:text-white">{{ t('admin.accounts.oauth.cursor.importTokens') }}</span>
+              <span class="text-xs text-gray-500 dark:text-gray-400">{{ t('admin.accounts.oauth.cursor.importTokensDesc') }}</span>
+            </div>
+          </button>
+          <button
+            type="button"
+            @click="cursorAccountType = 'apikey'"
+            :class="[
+              'flex items-center gap-3 rounded-lg border-2 p-3 text-left transition-all',
+              cursorAccountType === 'apikey'
+                ? 'border-cyan-500 bg-cyan-50 dark:bg-cyan-900/20'
+                : 'border-gray-200 hover:border-cyan-300 dark:border-dark-600 dark:hover:border-cyan-700'
+            ]"
+          >
+            <div
+              :class="[
+                'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg',
+                cursorAccountType === 'apikey'
+                  ? 'bg-cyan-500 text-white'
+                  : 'bg-gray-100 text-gray-500 dark:bg-dark-600 dark:text-gray-400'
+              ]"
+            >
+              <Icon name="key" size="sm" />
+            </div>
+            <div>
+              <span class="block text-sm font-medium text-gray-900 dark:text-white">API Key</span>
+              <span class="text-xs text-gray-500 dark:text-gray-400">{{ t('admin.accounts.types.cursorApikey') }}</span>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <div v-if="form.platform === 'cursor' && cursorAccountType === 'import'" class="space-y-4">
+        <div>
+          <label class="input-label">{{ t('admin.accounts.oauth.cursor.accessToken') }}</label>
+          <textarea
+            v-model="cursorAccessToken"
+            rows="3"
+            class="input font-mono text-xs"
+            :placeholder="t('admin.accounts.oauth.cursor.accessTokenPlaceholder')"
+          />
+        </div>
+        <div>
+          <label class="input-label">{{ t('admin.accounts.oauth.cursor.refreshToken') }}</label>
+          <textarea
+            v-model="cursorRefreshToken"
+            rows="3"
+            class="input font-mono text-xs"
+            :placeholder="t('admin.accounts.oauth.cursor.refreshTokenPlaceholder')"
+          />
+        </div>
+        <p class="input-hint">{{ t('admin.accounts.oauth.cursor.importHint') }}</p>
+      </div>
+
+      <div v-if="form.platform === 'cursor' && cursorAccountType === 'apikey'" class="space-y-4">
+        <div>
+          <label class="input-label">{{ t('admin.accounts.oauth.cursor.apiKey') }}</label>
+          <input
+            v-model="cursorApiKeyValue"
+            type="password"
+            required
+            class="input font-mono"
+            :placeholder="t('admin.accounts.oauth.cursor.apiKeyPlaceholder')"
+          />
+          <p class="input-hint">{{ t('admin.accounts.oauth.cursor.apiKeyHint') }}</p>
+        </div>
+      </div>
+
+      <div v-if="form.platform === 'cursor'" class="border-t border-gray-200 pt-4 dark:border-dark-600">
+        <ModelWhitelistSelector v-model="allowedModels" :platform="form.platform" />
+      </div>
+
       <!-- Add Method (only for Anthropic OAuth-based type) -->
       <div v-if="form.platform === 'anthropic' && isOAuthFlow">
         <label class="input-label">{{ t('admin.accounts.addMethod') }}</label>
@@ -1514,7 +1649,7 @@
       </div>
 
       <!-- API Key input (only for apikey type, excluding Antigravity which has its own fields) -->
-      <div v-if="form.type === 'apikey' && form.platform !== 'antigravity'" class="space-y-4">
+      <div v-if="form.type === 'apikey' && form.platform !== 'antigravity' && form.platform !== 'cursor'" class="space-y-4">
         <div v-if="!isMultiProtocolPlatform || apiProtocol !== 'adaptive'">
           <label class="input-label">{{ t('admin.accounts.baseUrl') }}</label>
           <input
@@ -4161,6 +4296,7 @@ import { useOpenAIOAuth } from '@/composables/useOpenAIOAuth'
 import { useGeminiOAuth } from '@/composables/useGeminiOAuth'
 import { useAntigravityOAuth } from '@/composables/useAntigravityOAuth'
 import { useGrokOAuth } from '@/composables/useGrokOAuth'
+import { useCursorOAuth } from '@/composables/useCursorOAuth'
 import type {
   Proxy,
   AdminGroup,
@@ -4366,12 +4502,14 @@ const hideAccountLongContextBilling = computed(() => {
 const oauth = useAccountOAuth() // For Anthropic OAuth
 const openaiOAuth = useOpenAIOAuth() // For OpenAI OAuth
 const geminiOAuth = useGeminiOAuth() // For Gemini OAuth
+const cursorOAuth = useCursorOAuth() // For Cursor OAuth
 const antigravityOAuth = useAntigravityOAuth() // For Antigravity OAuth
 const grokOAuth = useGrokOAuth() // For Grok OAuth
 
 // Computed: current OAuth state for template binding
 const currentAuthUrl = computed(() => {
   if (form.platform === 'openai') return openaiOAuth.authUrl.value
+  if (form.platform === 'cursor') return cursorOAuth.authUrl.value
   if (form.platform === 'gemini') return geminiOAuth.authUrl.value
   if (form.platform === 'antigravity') return antigravityOAuth.authUrl.value
   if (form.platform === 'grok') return grokOAuth.authUrl.value
@@ -4380,6 +4518,7 @@ const currentAuthUrl = computed(() => {
 
 const currentSessionId = computed(() => {
   if (form.platform === 'openai') return openaiOAuth.sessionId.value
+  if (form.platform === 'cursor') return cursorOAuth.sessionId.value
   if (form.platform === 'gemini') return geminiOAuth.sessionId.value
   if (form.platform === 'antigravity') return antigravityOAuth.sessionId.value
   if (form.platform === 'grok') return grokOAuth.sessionId.value
@@ -4388,6 +4527,7 @@ const currentSessionId = computed(() => {
 
 const currentOAuthLoading = computed(() => {
   if (form.platform === 'openai') return openaiOAuth.loading.value
+  if (form.platform === 'cursor') return cursorOAuth.loading.value
   if (form.platform === 'gemini') return geminiOAuth.loading.value
   if (form.platform === 'antigravity') return antigravityOAuth.loading.value
   if (form.platform === 'grok') return grokOAuth.loading.value
@@ -4396,6 +4536,7 @@ const currentOAuthLoading = computed(() => {
 
 const currentOAuthError = computed(() => {
   if (form.platform === 'openai') return openaiOAuth.error.value
+  if (form.platform === 'cursor') return cursorOAuth.error.value
   if (form.platform === 'gemini') return geminiOAuth.error.value
   if (form.platform === 'antigravity') return antigravityOAuth.error.value
   if (form.platform === 'grok') return grokOAuth.error.value
@@ -4804,6 +4945,10 @@ loadQuotaNotifyGlobal()
 const mixedScheduling = ref(false) // For antigravity accounts: enable mixed scheduling
 const allowOverages = ref(false) // For antigravity accounts: enable AI Credits overages
 const antigravityAccountType = ref<'oauth' | 'upstream'>('oauth') // For antigravity: oauth or upstream
+const cursorAccountType = ref<'oauth' | 'import' | 'apikey'>('import')
+const cursorAccessToken = ref('')
+const cursorRefreshToken = ref('')
+const cursorApiKeyValue = ref('')
 const antigravityProjectId = ref('')
 const upstreamBaseUrl = ref('') // For upstream type: base URL
 const upstreamApiKey = ref('') // For upstream type: API key
@@ -5092,6 +5237,9 @@ const form = reactive({
 
 // Helper to check if current type needs OAuth flow
 const isOAuthFlow = computed(() => {
+  if (form.platform === 'cursor') {
+    return cursorAccountType.value === 'oauth'
+  }
   // Antigravity upstream 类型不需要 OAuth 流程
   if (form.platform === 'antigravity' && antigravityAccountType.value === 'upstream') {
     return false
@@ -6019,6 +6167,57 @@ const handleSubmit = async () => {
       return
     }
     step.value = 2
+    return
+  }
+
+  // For Cursor import tokens, create directly via admin API
+  if (form.platform === 'cursor' && cursorAccountType.value === 'import') {
+    if (!form.name.trim()) {
+      appStore.showError(t('admin.accounts.pleaseEnterAccountName'))
+      return
+    }
+    if (!cursorAccessToken.value.trim() || !cursorRefreshToken.value.trim()) {
+      appStore.showError(t('admin.accounts.oauth.cursor.missingImportTokens'))
+      return
+    }
+    submitting.value = true
+    try {
+      await cursorOAuth.importTokens({
+        accessToken: cursorAccessToken.value,
+        refreshToken: cursorRefreshToken.value,
+        proxyId: form.proxy_id,
+        name: form.name,
+        concurrency: form.concurrency,
+        priority: form.priority,
+        groupIds: form.group_ids
+      })
+      appStore.showSuccess(t('admin.accounts.accountCreated'))
+      emit('created')
+      handleClose()
+    } finally {
+      submitting.value = false
+    }
+    return
+  }
+
+  // For Cursor API Key type
+  if (form.platform === 'cursor' && cursorAccountType.value === 'apikey') {
+    if (!form.name.trim()) {
+      appStore.showError(t('admin.accounts.pleaseEnterAccountName'))
+      return
+    }
+    if (!cursorApiKeyValue.value.trim()) {
+      appStore.showError(t('admin.accounts.pleaseEnterApiKey'))
+      return
+    }
+    const credentials: Record<string, unknown> = {
+      api_key: cursorApiKeyValue.value.trim()
+    }
+    const modelMapping = buildModelMappingObject(modelRestrictionMode.value, allowedModels.value, modelMappings.value)
+    if (modelMapping) {
+      credentials.model_mapping = modelMapping
+    }
+    await createAccountAndFinish('cursor', 'apikey', credentials)
     return
   }
 
@@ -7298,6 +7497,36 @@ const handleGrokExchange = async (authCode: string) => {
   }
 }
 
+// Cursor OAuth 授权码兑换
+const handleCursorExchange = async (_authCode: string) => {
+  if (!cursorOAuth.sessionId.value) return
+
+  cursorOAuth.loading.value = true
+  cursorOAuth.error.value = ''
+
+  try {
+    const account = await cursorOAuth.exchangeAuthCode({
+      sessionId: cursorOAuth.sessionId.value,
+      proxyId: form.proxy_id,
+      name: form.name,
+      concurrency: form.concurrency,
+      priority: form.priority,
+      groupIds: form.group_ids,
+      createAccount: true
+    })
+    if (!account) return
+
+    appStore.showSuccess(t('admin.accounts.accountCreated'))
+    emit('created')
+    handleClose()
+  } catch (error: any) {
+    cursorOAuth.error.value = error.response?.data?.detail || t('admin.accounts.oauth.authFailed')
+    appStore.showError(cursorOAuth.error.value)
+  } finally {
+    cursorOAuth.loading.value = false
+  }
+}
+
 // Anthropic OAuth 授权码兑换
 const handleAnthropicExchange = async (authCode: string) => {
   if (!authCode.trim() || !oauth.sessionId.value) return
@@ -7558,4 +7787,6 @@ const handleCookieAuth = async (sessionKey: string) => {
     oauth.loading.value = false
   }
 }
+
+defineExpose({ handleCursorExchange })
 </script>

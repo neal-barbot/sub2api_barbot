@@ -12,6 +12,7 @@
 
       <OpsDashboardHeader
         v-else-if="opsEnabled"
+        ref="opsHeaderRef"
         :overview="overview"
         :platform="platform"
         :group-id="groupId"
@@ -21,7 +22,7 @@
         :last-updated="lastUpdated"
         :thresholds="metricThresholds"
         :auto-refresh-enabled="autoRefreshEnabled"
-        :auto-refresh-countdown="autoRefreshCountdown"
+        :auto-refresh-interval-seconds="Math.floor(autoRefreshIntervalMs / 1000)"
         :fullscreen="isFullscreen"
         :custom-start-time="customStartTime"
         :custom-end-time="customEndTime"
@@ -31,6 +32,7 @@
         @update:query-mode="onQueryModeChange"
         @update:custom-time-range="onCustomTimeRangeChange"
         @refresh="fetchData"
+        @auto-refresh="fetchData"
         @open-request-details="handleOpenRequestDetails"
         @open-error-details="openErrorDetails"
         @open-settings="showSettingsDialog = true"
@@ -142,7 +144,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { useDebounceFn, useIntervalFn } from '@vueuse/core'
+import { useDebounceFn } from '@vueuse/core'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import AppLayout from '@/components/layout/AppLayout.vue'
@@ -396,30 +398,10 @@ const showAlertEvents = ref(true)
 const showOpenAITokenStats = ref(false)
 const autoRefreshEnabled = ref(false)
 const autoRefreshIntervalMs = ref(30000) // default 30 seconds
-const autoRefreshCountdown = ref(0)
+const opsHeaderRef = ref<InstanceType<typeof OpsDashboardHeader> | null>(null)
 
 // Used to trigger child component refreshes in a single shared cadence.
 const dashboardRefreshToken = ref(0)
-
-// Countdown timer (drives auto refresh; updates every second)
-const { pause: pauseCountdown, resume: resumeCountdown } = useIntervalFn(
-  () => {
-    if (!autoRefreshEnabled.value) return
-    if (!opsEnabled.value) return
-    if (loading.value) return
-
-    if (autoRefreshCountdown.value <= 0) {
-      // Fetch immediately when the countdown reaches 0.
-      // fetchData() will reset the countdown to the full interval.
-      fetchData()
-      return
-    }
-
-    autoRefreshCountdown.value -= 1
-  },
-  1000,
-  { immediate: false }
-)
 
 // Load ops dashboard presentation settings from backend.
 async function loadDashboardAdvancedSettings() {
@@ -429,14 +411,12 @@ async function loadDashboardAdvancedSettings() {
     showOpenAITokenStats.value = settings.display_openai_token_stats
     autoRefreshEnabled.value = settings.auto_refresh_enabled
     autoRefreshIntervalMs.value = settings.auto_refresh_interval_seconds * 1000
-    autoRefreshCountdown.value = settings.auto_refresh_interval_seconds
   } catch (err) {
     console.error('[OpsDashboard] Failed to load dashboard advanced settings', err)
     showAlertEvents.value = true
     showOpenAITokenStats.value = false
     autoRefreshEnabled.value = false
     autoRefreshIntervalMs.value = 30000
-    autoRefreshCountdown.value = 0
   }
 }
 
@@ -751,7 +731,7 @@ async function fetchData() {
 
     // Reset auto refresh countdown after successful fetch
     if (autoRefreshEnabled.value) {
-      autoRefreshCountdown.value = Math.floor(autoRefreshIntervalMs.value / 1000)
+      opsHeaderRef.value?.resetAutoRefreshCountdown()
     }
 
     // Defer non-core visual panels to reduce initial blocking.
@@ -822,11 +802,6 @@ onMounted(async () => {
   if (opsEnabled.value) {
     await fetchData()
   }
-
-  // Start auto refresh if enabled
-  if (autoRefreshEnabled.value) {
-    resumeCountdown()
-  }
 })
 
 async function loadThresholds() {
@@ -842,18 +817,6 @@ async function loadThresholds() {
 onUnmounted(() => {
   window.removeEventListener('keydown', handleKeydown)
   abortDashboardFetch()
-  pauseCountdown()
-})
-
-// Watch auto refresh settings changes
-watch(autoRefreshEnabled, (enabled) => {
-  if (enabled) {
-    autoRefreshCountdown.value = Math.floor(autoRefreshIntervalMs.value / 1000)
-    resumeCountdown()
-  } else {
-    pauseCountdown()
-    autoRefreshCountdown.value = 0
-  }
 })
 
 // Reload auto refresh settings after settings dialog is closed

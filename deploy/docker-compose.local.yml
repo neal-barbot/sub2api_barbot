@@ -24,7 +24,7 @@ services:
   # Sub2API Application
   # ===========================================================================
   sub2api:
-    image: weishaw/sub2api:latest
+    image: weishaw/sub2api:cursor
     container_name: sub2api
     restart: unless-stopped
     security_opt:
@@ -215,7 +215,7 @@ services:
     networks:
       - sub2api-network
     healthcheck:
-      test: ["CMD", "wget", "-q", "-T", "5", "-O", "/dev/null", "http://localhost:8080/health"]
+      test: ["CMD", "curl", "-fsS", "--max-time", "5", "http://localhost:8080/health"]
       interval: 30s
       timeout: 10s
       retries: 3
@@ -259,6 +259,8 @@ services:
     image: redis:8-alpine
     container_name: sub2api-redis
     restart: unless-stopped
+    mem_limit: ${REDIS_MEM_LIMIT:-384m}
+    memswap_limit: ${REDIS_MEM_LIMIT:-384m}
     ulimits:
       nofile:
         soft: 100000

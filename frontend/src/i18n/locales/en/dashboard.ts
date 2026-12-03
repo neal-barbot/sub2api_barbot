@@ -553,8 +553,8 @@ export default {
     endpointPing: 'Endpoint PING',
     history60pts: 'HISTORY ({n} PTS)',
     nextUpdateIn: 'NEXT UPDATE IN {n}s',
-    past: 'PAST',
-    now: 'NOW',
+    past: '60 min ago',
+    now: 'Now',
     maintenancePaused: 'Maintenance · timeline paused',
     extraModelsCount: '+ {n} models',
     pollEvery: '{n}s polling',
@@ -567,13 +567,14 @@ export default {
 
   // Channel Status (user-facing read-only view)
   channelStatus: {
-    title: 'Channel Status',
-    description: 'Inspect channel availability, latency and recent status',
-    searchPlaceholder: 'Search channels...',
+    title: 'Service Status',
+    description: 'View service availability, latency, and the last 60 minutes of status',
+    publicMeta: 'Last updated {time}. Showing the last {minutes} minutes, one block per {interval} minute(s).',
+    searchPlaceholder: 'Search services...',
     allProviders: 'All Providers',
-    loadError: 'Failed to load channel status',
-    detailLoadError: 'Failed to load channel detail',
-    detailTitle: 'Channel Detail',
+    loadError: 'Failed to load service status',
+    detailLoadError: 'Failed to load service detail',
+    detailTitle: 'Service Detail',
     closeDetail: 'Close',
     windowTab: {
       '7d': '7 days',
@@ -581,9 +582,9 @@ export default {
       '30d': '30 days'
     },
     overall: {
-      operational: 'OPERATIONAL',
-      degraded: 'DEGRADED',
-      unavailable: 'UNAVAILABLE'
+      operational: 'All Systems Operational',
+      degraded: 'Partial Outage',
+      unavailable: 'Major Outage'
     },
     columns: {
       name: 'Name',
